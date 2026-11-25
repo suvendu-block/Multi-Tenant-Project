@@ -1,0 +1,53 @@
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import hpp from "hpp";
+
+import userRoutes from "./routes/user.routes.js";
+
+import { globalLimiter } from "./middleware/rateLimiting.middleware.js";
+import { requestLogger } from "./middleware/logger.middleware.js";
+import { notFound } from "./middleware/notfound.middleware.js";
+import { errorHandler } from "./middleware/error.middleware.js";
+
+const app = express();
+
+
+
+// Security
+app.use(helmet());
+app.use(cors({
+  origin: process.env.CLIENT_URL,
+}));
+
+
+
+// Body parsing
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+
+
+
+// NOTE: No cookie-parser and no global CSRF middleware here.
+// This app authenticates via JWT in the Authorization header (see user.middleware.ts),
+// not via cookies. Browsers do not auto-send Authorization headers, so CSRF is not a risk.
+// If you switch to cookie-based sessions later, add cookie-parser and
+// doubleCsrfProtection from ./middleware/csrf-csrf.ts here or per-route.
+
+// Global middleware
+app.use(hpp());
+app.use(globalLimiter);
+app.use(requestLogger);
+
+
+
+
+// Routes
+app.use("/api/users", userRoutes);
+
+// Error handling
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;
