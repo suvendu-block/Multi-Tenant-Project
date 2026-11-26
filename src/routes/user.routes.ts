@@ -6,6 +6,7 @@ import {
   login,
   getProfile,
   deleteUser,
+  resetPassword,
 } from "../controller/user.controller.js";
 
 import { authenticate } from "../middleware/user.middleware.js";
@@ -16,6 +17,7 @@ import { authLimiting as loginLimiter } from "../middleware/rateLimiting.middlew
 import {
   registerSchema,
   loginSchema,
+  resetPasswordSchema,
 } from "../validators/user.validators.js";
 
 const router = Router();
@@ -30,6 +32,14 @@ router.post("/login", loginLimiter, validate(loginSchema), login);
 // The JWT is sent by the client in a custom header, not auto-sent by the browser,
 // so these endpoints are NOT vulnerable to CSRF. No CSRF middleware is needed.
 router.get("/profile", authenticate, getProfile);
+
+// Reset password (authenticated user changes their own password)
+router.post(
+  "/reset-password",
+  authenticate,
+  validate(resetPasswordSchema),
+  resetPassword
+);
 
 /// delete user  (admin only)
 router.delete(
