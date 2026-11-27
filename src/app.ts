@@ -9,6 +9,8 @@ import { globalLimiter } from "./middleware/rateLimiting.middleware.js";
 import { requestLogger } from "./middleware/logger.middleware.js";
 import { notFound } from "./middleware/notfound.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
+import organizationRoutes from "./routes/organation.routes.js";
+
 
 const app = express();
 
@@ -45,6 +47,7 @@ app.use(requestLogger);
 
 // Routes
 app.use("/api/users", userRoutes);
+app.use("/api/organizations", organizationRoutes);
 
 // Error handling
 app.use(notFound);
