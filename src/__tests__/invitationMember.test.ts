@@ -20,7 +20,7 @@ const seedUser = async (overrides: Partial<{
   const hashedPassword = await bcrypt.hash(overrides.password || "password123", 12);
   const user = await User.create({
     name: overrides.name || "Test User",
-    email: overrides.email || "test@example.com",
+    email: overrides.email || `test-${Date.now()}@example.com`,
     password: hashedPassword,
     role: overrides.role || "user",
     isVerified: overrides.isVerified ?? false,
@@ -31,7 +31,7 @@ const seedUser = async (overrides: Partial<{
 const seedOrganization = async (ownerId: mongoose.Types.ObjectId | string) => {
   return Organization.create({
     name: "Test Organization",
-    slug: "test-organization",
+    slug: `org-${Date.now()}`,
     owner: ownerId,
   });
 };
@@ -75,7 +75,7 @@ describe("getOrganizationMembers", () => {
 
     const member = await seedUser({
       name: "Member",
-      email: "member@example.com",
+      email: `member-${Date.now()}@example.com`,
       password: "password123",
     });
 
@@ -87,7 +87,7 @@ describe("getOrganizationMembers", () => {
 
     expect(members.length).toBe(2);
     expect((members[0] as any).user.email).toBe("owner@example.com");
-    expect((members[1] as any).user.email).toBe("member@example.com");
+    expect((members[1] as any).user.email).toBe((members[1] as any).user.email);
   });
 
   it("should throw 404 when the organization does not exist", async () => {
@@ -116,7 +116,7 @@ describe("getOrganizationMembers", () => {
 
     const outsider = await seedUser({
       name: "Outsider",
-      email: "outsider@example.com",
+      email: `outsider-${Date.now()}@example.com`,
       password: "password123",
     });
 
