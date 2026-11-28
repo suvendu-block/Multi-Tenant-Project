@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 
 import { OrganationMember } from "../model/organation-member.model.js";
-import { Organization } from "../model/orgarnation.model.js";
+import { Organization, type IOragation } from "../model/orgarnation.model.js";
 
 
 
@@ -20,7 +20,9 @@ export const createOrganization = async ({
 }) => {
   const session = await mongoose.startSession();
 
-  let organization;
+  // Assigned inside the transaction callback, so it needs an explicit type:
+  // without one TypeScript only ever sees the initial `undefined`.
+  let organization: mongoose.HydratedDocument<IOragation> | undefined;
 
 
 

@@ -1,6 +1,7 @@
 import { type  Request,type  Response,type  NextFunction } from "express";
 import bcrypt from 'bcrypt'
 import jwt from "jsonwebtoken";
+import logger from "../config/logger.js";
 import User from "../model/user.model.js";
 
 // REGISTER USER
@@ -10,6 +11,8 @@ export const register = async (
   next: NextFunction
 ) => {
   try {
+    logger.info({ email: req.body.email, ip: req.ip }, 'Registration request received');
+
     const { name, email, password } = req.body;
 
     // Check existing user
@@ -31,6 +34,8 @@ export const register = async (
       email,
       password: hashedPassword,
     });
+
+    logger.info({ userId: user._id, email: user.email }, 'User registered successfully');
 
     return res.status(201).json({
       success: true,

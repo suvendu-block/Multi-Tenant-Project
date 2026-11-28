@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import request from "supertest";
 import mongoose from "mongoose";
 import app from "../app.js";
@@ -46,14 +46,6 @@ const seedUser = async (overrides: Partial<{
   });
   return user;
 };
-
-beforeAll(async () => {
-  await connectTestDB();
-});
-
-afterAll(async () => {
-  await disconnectTestDB();
-});
 
 beforeEach(async () => {
   await Organization.deleteMany({});

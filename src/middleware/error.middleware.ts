@@ -1,12 +1,17 @@
+import {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 
-import { type Request, type Response, type  NextFunction } from "express";
 import { AppError } from "../utils/AppError.js";
+import logger from "../config/logger.js";
 
 export const errorHandler = (
   err: Error,
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ) => {
   let statusCode = 500;
   let message = "Internal server error";
@@ -16,18 +21,22 @@ export const errorHandler = (
     message = err.message;
   }
 
-  // Log internal details on the server
-  console.error(err);
+  // Log error details on the server
+  logger.error(
+    {
+      err,
+      method: req.method,
+      url: req.originalUrl,
+      statusCode,
+    },
+    "Request failed"
+  );
 
-  res.status(statusCode).json({
+  return res.status(statusCode).json({
     success: false,
     message,
     ...(process.env.NODE_ENV === "development" && {
       stack: err.stack,
     }),
   });
-
-
-  // next middleware
-  next();
 };

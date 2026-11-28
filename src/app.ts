@@ -6,7 +6,7 @@ import hpp from "hpp";
 import userRoutes from "./routes/user.routes.js";
 
 import { globalLimiter } from "./middleware/rateLimiting.middleware.js";
-import { requestLogger } from "./middleware/logger.middleware.js";
+import { httpLogger } from "./middleware/httpsLogger.middleware.js";
 import { notFound } from "./middleware/notfound.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import organizationRoutes from "./routes/organation.routes.js";
@@ -42,7 +42,9 @@ app.use(express.urlencoded({ extended: true }));
 // Global middleware
 app.use(hpp());
 app.use(globalLimiter);
-app.use(requestLogger);
+
+/// HTTP request logger (pino-http) - logs method, URL, status, response time
+app.use(httpLogger);
 
 
 

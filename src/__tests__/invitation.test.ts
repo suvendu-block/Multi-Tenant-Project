@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import request from "supertest";
 import mongoose from "mongoose";
 import app from "../app.js";
@@ -8,7 +8,6 @@ import { OrganationMember } from "../model/organation-member.model.js";
 import JWT from "jsonwebtoken";
 import dotenv from "dotenv";
 import bcrypt from "bcrypt";
-import { connectTestDB, disconnectTestDB } from "./setup.js";
 
 dotenv.config();
 
@@ -45,12 +44,16 @@ const seedUser = async (overrides: Partial<{
 const seedOrganization = async (ownerId: mongoose.Types.ObjectId | string) => {
   return Organization.create({
     name: "Test Organization",
-    slug: "test-organization",
+    slug: `test-organization-${Date.now()}`,
     owner: ownerId,
   });
 };
 
-const seedMember = async (organizationId: mongoose.Types.ObjectId | string, userId: mongoose.Types.ObjectId | string, role: "OWNER" | "ADMIN" | "MEMBER" = "MEMBER") => {
+const seedMember = async (
+  organizationId: mongoose.Types.ObjectId | string,
+  userId: mongoose.Types.ObjectId | string,
+  role: "OWNER" | "ADMIN" | "MEMBER" = "MEMBER"
+) => {
   return OrganationMember.create({
     organation: organizationId,
     user: userId,
@@ -58,13 +61,6 @@ const seedMember = async (organizationId: mongoose.Types.ObjectId | string, user
   });
 };
 
-beforeAll(async () => {
-  await connectTestDB();
-});
-
-afterAll(async () => {
-  await disconnectTestDB();
-});
 
 beforeEach(async () => {
   await User.deleteMany({});

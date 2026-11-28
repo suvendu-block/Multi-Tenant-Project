@@ -1,6 +1,7 @@
 
 import type { Request, Response, NextFunction } from "express";
 import { createInvitation } from "../service/invation.service.js";
+import logger from "../config/logger.js";
 
 
 
@@ -10,6 +11,7 @@ export const createInvitationController = async (
   res: Response,
   next: NextFunction
 ) => {
+  logger.info({ organizationId: req.params.organizationId, userId: req.user?.userId }, 'Invitation creation request received');
   try {
 
     const { organizationId } = req.params;
@@ -43,6 +45,8 @@ export const createInvitationController = async (
       role,
     });
 
+    logger.info({ invitationId: result.invitation._id, organizationId: req.params.organizationId, email: result.invitation.email }, 'Invitation created successfully');
+
     return res.status(201).json({
       success: true,
       message: "Invitation created successfully",
@@ -57,6 +61,7 @@ export const createInvitationController = async (
     });
 
   } catch (error) {
+    logger.error({ error: error instanceof Error ? error.message : String(error), organizationId: req.params.organizationId }, 'Invitation creation failed');
     next(error);
   }
 };

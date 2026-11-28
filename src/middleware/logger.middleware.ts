@@ -1,20 +1,7 @@
-import { type Request, type Response,type  NextFunction } from "express";
+import { pinoHttp } from "pino-http";
+import logger from "../config/logger.js";
 
-
-
-// request logger 
-export const requestLogger = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
-  console.log({
-    method: req.method,
-    url: req.originalUrl,
-    time: new Date().toISOString(),
-  });
-
-
-  /// next middleware
-  next();
-};
+// request logger using pino-http for consistent structured logging
+export const requestLogger = pinoHttp({
+  logger,
+});

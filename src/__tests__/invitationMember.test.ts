@@ -1,6 +1,5 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import mongoose from "mongoose";
-import { connectTestDB, disconnectTestDB } from "./setup.js";
 import { getOrganizationMembers } from "../service/invitationMember.service.js";
 import User from "../model/user.model.js";
 import { Organization } from "../model/orgarnation.model.js";
@@ -43,14 +42,6 @@ const seedMember = async (organizationId: mongoose.Types.ObjectId | string, user
     role: role,
   });
 };
-
-beforeAll(async () => {
-  await connectTestDB();
-});
-
-afterAll(async () => {
-  await disconnectTestDB();
-});
 
 beforeEach(async () => {
   await User.deleteMany({});

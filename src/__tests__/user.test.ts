@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import request from "supertest";
 import mongoose from "mongoose";
 import app from "../app.js";
@@ -6,11 +6,7 @@ import User from "../model/user.model.js";
 import JWT from "jsonwebtoken";
 import dotenv from "dotenv";
 import bcrypt from "bcrypt";
-import {
-  connectTestDB,
-  disconnectTestDB,
-  clearTestUsers,
-} from "./setup.js";
+import { clearTestUsers } from "./setup.js";
 
 dotenv.config();
 
@@ -48,17 +44,7 @@ const seedUser = async (overrides: Partial<{
   return user;
 };
 
-beforeAll(async () => {
-  await connectTestDB();
-});
 
-afterAll(async () => {
-  await disconnectTestDB();
-});
-
-beforeEach(async () => {
-  await clearTestUsers();
-});
 
 afterEach(async () => {
   await clearTestUsers();
