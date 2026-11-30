@@ -3,7 +3,7 @@ import { string } from "zod";
 
 
 
-export type OrganationRole = "OWNER" | "ADMIN" | "MEMBER";
+export type OrganationRole = "OWNER" | "ADMIN" | "MANAGER" | "MEMBER";
 
 
 // type interface
@@ -34,9 +34,8 @@ const  organationMemberSchema = new Schema<IOraganationMember> ({
     },
     role: {
         type: String,
-        enum: ["OWNER", "ADMIN", "MEMBER"],
-        default: "MEMBER"
-        
+        enum: ["OWNER", "ADMIN", "MANAGER", "MEMBER"],
+        default: "MEMBER",
     },
     joinedAt: {
         type: Date,

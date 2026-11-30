@@ -9,7 +9,8 @@ export const createInvitationSchema = z.object({
         .toLowerCase(),
 
     role: z
-        .enum(["Admin","Member"])
+        .enum(["Owner", "Admin", "Manager", "Member"])
+        .transform((v) => v.toUpperCase())
         .default("Member")
 })
 

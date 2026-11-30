@@ -29,7 +29,7 @@ export const updateOrganizationSchema = z.object({
 export const inviteMemberSchema = z.object({
   body: z.object({
     email: z.string().trim().email().toLowerCase(),
-    role: z.enum(["admin", "member"]).default("member"),
+    role: z.enum(["OWNER", "ADMIN", "MANAGER", "MEMBER"]).default("MEMBER"),
   }),
 });
 
@@ -49,7 +49,7 @@ export const acceptInvitationSchema = z.object({
 // Change member role
 export const updateMemberRoleSchema = z.object({
   body: z.object({
-    role: z.enum(["admin", "member"]),
+    role: z.enum(["OWNER", "ADMIN", "MANAGER", "MEMBER"]),
   }),
 });
 
