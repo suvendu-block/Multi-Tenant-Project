@@ -10,7 +10,7 @@ interface CreateInvitationInput {
   organizationId: string;
   userId: string;
   email: string;
-  role: "admin" | "member";
+  role: "owner" | "admin" | "manager" | "member";
 }
 
 export const createInvitation = async ({
@@ -86,7 +86,7 @@ export const createInvitation = async ({
   const invitation = await Invitation.create({
     organizationId,
     email: normalizedEmail,
-    role: role.toLowerCase() as "admin" | "member",
+    role: role.toLowerCase() as "owner" | "admin" | "manager" | "member",
     tokenHash,
     invitedBy: userId,
     expiresAt,

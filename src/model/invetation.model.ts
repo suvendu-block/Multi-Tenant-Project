@@ -11,7 +11,7 @@ import mongoose, { Schema, Document } from "mongoose";
 export interface IInvitation extends Document {
   organizationId: mongoose.Types.ObjectId;
   email: string;
-  role: "admin" | "member" | "Owner";
+  role: "owner" | "admin" | "manager" | "member";
   tokenHash: string;
   invitedBy: mongoose.Types.ObjectId;
   expiresAt: Date;
@@ -41,7 +41,7 @@ const invitationSchema = new Schema<IInvitation>(
 
     role: {
       type: String,
-      enum: ["admin", "member", "Owner"],
+      enum: ["owner", "admin", "manager", "member"],
       default: "member",
     },
 
