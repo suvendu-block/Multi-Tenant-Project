@@ -13,6 +13,7 @@ import organizationRoutes from "./routes/organation.routes.js";
 import invitationRoutes from "./routes/invitation.routes.js";
 import invitationMemberRoutes from "./routes/invitationMember.routes.js";
 import projectRoutes from "./routes/projects.routes.js";
+import taskRoutes from "./routes/task.routes.js";
 
 
 
@@ -58,6 +59,7 @@ app.use("/api/organizations", organizationRoutes);
 app.use("/api", invitationRoutes);
 app.use("/api",invitationMemberRoutes)
 app.use("/api/projects", projectRoutes);
+app.use("/api", taskRoutes);
 
 // Error handling
 app.use(notFound);
