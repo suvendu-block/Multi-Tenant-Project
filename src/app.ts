@@ -12,6 +12,9 @@ import { errorHandler } from "./middleware/error.middleware.js";
 import organizationRoutes from "./routes/organation.routes.js";
 import invitationRoutes from "./routes/invitation.routes.js";
 import invitationMemberRoutes from "./routes/invitationMember.routes.js";
+import projectRoutes from "./routes/projects.routes.js";
+
+
 
 
 const app = express();
@@ -53,7 +56,8 @@ app.use(httpLogger);
 app.use("/api/users", userRoutes);
 app.use("/api/organizations", organizationRoutes);
 app.use("/api", invitationRoutes);
-app.use("/api", invitationMemberRoutes);
+app.use("/api",invitationMemberRoutes)
+app.use("/api/projects", projectRoutes);
 
 // Error handling
 app.use(notFound);
