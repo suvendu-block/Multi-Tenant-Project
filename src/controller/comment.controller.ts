@@ -74,16 +74,16 @@ export const updateComment = async (req: Request, res: Response, next: NextFunct
     const canAccess = await commentService.checkOrgAccess(userId, organizationId);
     if (!canAccess) return res.status(403).json({ success: false, message: "Not a member of this organization" });
 
-    const mentions = extractMentions(content);
-    const comment = await Comment.findByIdAndUpdate(
-      commentId,
-      { content, isEdited: true, editedAt: new Date(), mentions },
-      { new: true, runValidators: true }
-    ).populate("author", "name email").populate("mentions", "name email");
-    if (!comment) return res.status(404).json({ success: false, message: "Comment not found" });
-    const authorId = typeof comment.author === "object" ? comment.author._id.toString() : comment.author.toString();
-    if (authorId !== userId) return res.status(403).json({ success: false, message: "Not authorized" });
-    res.status(200).json({ success: true, data: comment });
+    try {
+      const comment = await commentService.updateComment(commentId, userId, { content });
+      if (!comment) return res.status(404).json({ success: false, message: "Comment not found" });
+      res.status(200).json({ success: true, data: comment });
+    } catch (err: any) {
+      if (err.message === "NOT_AUTHORIZED") {
+        return res.status(403).json({ success: false, message: "Not authorized" });
+      }
+      throw err;
+    }
   } catch (error) {
     next(error);
   }
@@ -99,7 +99,7 @@ export const deleteComment = async (req: Request, res: Response, next: NextFunct
 
     const comment = await Comment.findById(commentId);
     if (!comment) return res.status(404).json({ success: false, message: "Comment not found" });
-    const authorId2 = typeof comment.author === "object" ? comment.author._id.toString() : comment.author.toString();
+    const authorId2 = (comment.author as any)._id ? (comment.author as any)._id.toString() : (comment.author as any).toString();
     if (authorId2 !== userId) return res.status(403).json({ success: false, message: "Not authorized" });
 
     await Comment.findByIdAndDelete(commentId);

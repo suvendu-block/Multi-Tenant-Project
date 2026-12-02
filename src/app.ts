@@ -15,6 +15,8 @@ import invitationMemberRoutes from "./routes/invitationMember.routes.js";
 import projectRoutes from "./routes/projects.routes.js";
 import taskRoutes from "./routes/task.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
+import activityRoutes from "./routes/activity.routes.js";
+import mentionRoutes from "./routes/mention.routes.js";
 
 
 
@@ -62,6 +64,8 @@ app.use("/api",invitationMemberRoutes)
 app.use("/api/projects", projectRoutes);
 app.use("/api", taskRoutes);
 app.use("/api", commentRoutes);
+app.use("/api", activityRoutes);
+app.use("/api", mentionRoutes);
 
 // Error handling
 app.use(notFound);
