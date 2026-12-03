@@ -1,7 +1,14 @@
 import Comment, { type IComment } from "../model/comment.model.js";
 import { OrganationMember } from "../model/organation-member.model.js";
+import User from "../model/user.model.js";
 import { MentionService } from "./mention.service.js";
 import { ActivityService } from "./activity.service.js";
+import { NotificationService } from "./notification.service.js";
+
+function extractMentions(text: string): string[] {
+  const mentions = text.match(/@(\w+)/g);
+  return mentions ? mentions.map(m => m.slice(1)) : [];
+}
 
 interface CreateCommentInput {
   content: string;
@@ -20,6 +27,7 @@ interface UpdateCommentInput {
 export class CommentService {
   private mentionService = new MentionService();
   private activityService = new ActivityService();
+  private notificationService = new NotificationService();
 
   async getComments(filters: { taskId?: string; projectId?: string; organization: string }) {
     const query: any = { organization: filters.organization };
@@ -39,11 +47,17 @@ export class CommentService {
   }
 
   async createComment(data: CreateCommentInput) {
+    let mentionUserIds: string[] = [];
+    if (data.mentions && data.mentions.length > 0) {
+      const users = await User.find({ name: { $in: data.mentions } }).select("_id").exec();
+      mentionUserIds = users.map((u: any) => u._id.toString());
+    }
+
     const commentData: any = {
       content: data.content,
       author: data.author,
       organization: data.organization,
-      mentions: data.mentions || [],
+      mentions: mentionUserIds,
     };
     if (data.taskId) commentData.task = data.taskId;
     if (data.projectId) commentData.project = data.projectId;
@@ -57,6 +71,48 @@ export class CommentService {
         organizationId: data.organization,
         mentionedUsernames: data.mentions,
       });
+
+      const mentionedUsers = await User.find({ name: { $in: data.mentions } }).select("_id").exec();
+      for (const mentionedUser of mentionedUsers) {
+        if (mentionedUser._id.toString() !== data.author) {
+          await this.notificationService.createNotification({
+            userId: mentionedUser._id.toString(),
+            organizationId: data.organization,
+            type: "comment_mention",
+            title: "You were mentioned",
+            message: `You were mentioned in a comment`,
+            data: { commentId: comment._id.toString(), taskId: data.taskId, projectId: data.projectId },
+          });
+        }
+      }
+    }
+
+    if (data.parentCommentId) {
+      const parentComment = await Comment.findById(data.parentCommentId);
+      if (parentComment && parentComment.author.toString() !== data.author) {
+        await this.notificationService.createNotification({
+          userId: parentComment.author.toString(),
+          organizationId: data.organization,
+          type: "comment_reply",
+          title: "New reply to your comment",
+          message: `Someone replied to your comment`,
+          data: { commentId: comment._id.toString(), parentCommentId: data.parentCommentId },
+        });
+      }
+    }
+
+    if (data.taskId) {
+      const task = await (await import("../model/task.model.js")).Task.findById(data.taskId);
+      if (task && task.assignee && task.assignee.toString() !== data.author) {
+        await this.notificationService.createNotification({
+          userId: task.assignee.toString(),
+          organizationId: data.organization,
+          type: "comment_created",
+          title: "New comment on your task",
+          message: `New comment on task "${task.title}"`,
+          data: { commentId: comment._id.toString(), taskId: data.taskId },
+        });
+      }
     }
 
     await this.activityService.logActivity({
@@ -77,7 +133,33 @@ export class CommentService {
   async updateComment(id: string, userId: string, data: UpdateCommentInput) {
     const comment = await Comment.findById(id);
     if (!comment) return null;
-    if (comment.author.toString() !== userId) return null;
+    if (comment.author.toString() !== userId) throw new Error("NOT_AUTHORIZED");
+    
+    const mentions = extractMentions(data.content);
+    if (mentions.length > 0) {
+      const users = await User.find({ name: { $in: mentions } }).select("_id").exec();
+      comment.mentions = users.map((u: any) => u._id.toString());
+      
+      await this.mentionService.createMentions({
+        commentId: comment._id.toString(),
+        organizationId: comment.organization.toString(),
+        mentionedUsernames: mentions,
+      });
+
+      for (const mentionedUser of users) {
+        if (mentionedUser._id.toString() !== userId) {
+          await this.notificationService.createNotification({
+            userId: mentionedUser._id.toString(),
+            organizationId: comment.organization.toString(),
+            type: "comment_mention",
+            title: "You were mentioned",
+            message: `You were mentioned in an updated comment`,
+            data: { commentId: comment._id.toString() },
+          });
+        }
+      }
+    }
+
     comment.content = data.content;
     comment.isEdited = true;
     comment.editedAt = new Date();

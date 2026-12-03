@@ -17,6 +17,7 @@ import taskRoutes from "./routes/task.routes.js";
 import commentRoutes from "./routes/comment.routes.js";
 import activityRoutes from "./routes/activity.routes.js";
 import mentionRoutes from "./routes/mention.routes.js";
+import analyticsRoutes from "./routes/analytics.routes.js";
 
 
 
@@ -66,6 +67,8 @@ app.use("/api", taskRoutes);
 app.use("/api", commentRoutes);
 app.use("/api", activityRoutes);
 app.use("/api", mentionRoutes);
+app.use("/api", notificationRoutes);
+app.use("/api", analyticsRoutes);
 
 // Error handling
 app.use(notFound);
