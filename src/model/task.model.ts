@@ -14,6 +14,8 @@ export interface ITask extends Document {
   project?: mongoose.Types.ObjectId;
   organization: mongoose.Types.ObjectId;
   createdBy: mongoose.Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 
