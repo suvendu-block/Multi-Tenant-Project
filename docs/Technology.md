@@ -1,15 +1,15 @@
 1. Technology architecture
-Layer	            Technology	                        Responsibility
-Backend	            Node.js + Express + TypeScript	    API server
-ORM	                Prisma	                            Database access
-Database	        mongodb	                            Persistent data
+Layer	            Technology	                        Responsibility             Using or not 
+Backend	            Node.js + Express + TypeScript	    API server                      yes 
+ORM	                Prisma	                            Database access                 yes 
+Database	        mongodb	                            Persistent data                 yes 
 Cache	            Redis	                            Caching and sessions
 Queue	            BullMQ	                            Background jobs
 Messaging	        RabbitMQ	                        Service-to-service events
-Cloud	            AWS	                                Infrastructure
+Cloud	            Coudniary	                        Infrastructure
 Containerization	Docker	                            Application containers
-CI/CD	            GitHub Actions	                    Automated deployment
-Reverse proxy	    Nginx	                            Traffic routing
+CI/CD	            GitHub Actions	                    Automated deployment            yes 
+Reverse proxy	    Nginx	                            Traffic routing                 yes 
 Testing	            Jest + Supertest	                Automated API tests
-Logging	            Pino	                            Structured logging
+Logging	            Pino	                            Structured logging              yes
 Monitoring	        Sentry	                            Error tracking 

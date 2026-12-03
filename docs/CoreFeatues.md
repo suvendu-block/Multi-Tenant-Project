@@ -15,4 +15,3 @@ Collaboration	                Comments, mentions, activity history
 Notifications	                Email and in-app notifications
 Analytics	                    Project progress, team productivity
 Files	                        Upload and download attachments
-Billing	                        Subscription plans and usage limits
