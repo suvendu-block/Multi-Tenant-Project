@@ -19,6 +19,7 @@ import activityRoutes from "./routes/activity.routes.js";
 import mentionRoutes from "./routes/mention.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
+import attachmentRoutes from "./routes/attachment.routes.js";
 
 
 
@@ -70,6 +71,7 @@ app.use("/api", activityRoutes);
 app.use("/api", mentionRoutes);
 app.use("/api", notificationRoutes);
 app.use("/api", analyticsRoutes);
+app.use("/api", attachmentRoutes);
 
 // Error handling
 app.use(notFound);
