@@ -1,4 +1,4 @@
-# TypeScript Backend
+# KubanBackend Backend
 
 A Node.js/TypeScript backend with Express, MongoDB, Prisma, and full infrastructure setup.
 
