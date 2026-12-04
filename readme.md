@@ -1,4 +1,4 @@
-# KubanBackend Backend
+# Multi Tenant Project Backend
 
 A Node.js/TypeScript backend with Express, MongoDB, Prisma, and full infrastructure setup.
 
